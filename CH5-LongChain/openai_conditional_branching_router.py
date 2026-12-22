@@ -1,18 +1,29 @@
-## Import necessary modules
+# Same conditional-routing example as conditional_branching_router.py, but the LLM is called
+# through the OpenAI API using LangChain's ChatOpenAI wrapper.
+#
+# IMPORTANT: the OPENAI_API_KEY environment variable must be set before running this script.
+#   Linux/macOS:  export OPENAI_API_KEY="sk-..."
+#   Windows:      set OPENAI_API_KEY=sk-...
+# Never hard-code the key in this file.
+
+import os
+
+# Import necessary modules
 from langchain_core.prompts import ChatPromptTemplate  # For creating structured prompt templates
 from langchain_core.output_parsers import StrOutputParser
-from langchain_ollama import OllamaLLM  # Interface to interact with a local Ollama LLM server
+from langchain_openai.chat_models import ChatOpenAI  # Interface to call an OpenAI chat model
 from langchain_core.runnables import RunnableBranch  # For conditional branching based on model output
 
-# Initialize the Model 
-# Create an instance of the LLaMA model
-# - 'model' specifies the model version (Llama 3.1)
-# - 'base_url' points to your locally running Ollama server
-#llama = OllamaLLM(model="llama3.1:70b", base_url="http://localhost:11434")
-llama = OllamaLLM(model="llama3.1", base_url="http://localhost:11434")
+# OPENAI_API_KEY must be present in the environment. Fail early with a clear message.
+if not os.getenv("OPENAI_API_KEY"):
+    raise SystemExit("OPENAI_API_KEY is not set. Export it in your environment and run again.")
+
+# Initialize the Model
+# - 'model' specifies the OpenAI model name (same model used in openai_python_library.py)
+llm = ChatOpenAI(model="gpt-6-luna")
 
 
-# Define Prompt Templates for Different Product Types 
+# Define Prompt Templates for Different Product Types
 # Template for products related to MEAT
 meat_product_template = ChatPromptTemplate.from_messages([
     ("system", "You are a grocery store assistant."),
@@ -37,43 +48,43 @@ customer_service_template = ChatPromptTemplate.from_messages([
     ("human", "Direct the shopper to the customer service department if she is not looking for meat, vegetable or dairy: {product}.")
 ])
 
-# Define Classification Prompt Template 
+# Define Classification Prompt Template
 # Template that asks the model to classify the customer's requested product
 product_classification_template = ChatPromptTemplate.from_messages([
     ("system", "You are a grocery store assistant."),
     ("human", "Classify the customer product as meat, vegetable, dairy, or customer service: {product}.")
 ])
 
-# Define Branches Based on Product Classification 
+# Define Branches Based on Product Classification
 # RunnableBranch handles conditional logic:
 # Based on the classification, it routes the flow to the correct prompt and response chain
 branches = RunnableBranch(
     (
         lambda x: "meat" in x,  # If 'meat' is in the model's classification
-        meat_product_template | llama | StrOutputParser()
+        meat_product_template | llm | StrOutputParser()
     ),
     (
         lambda x: "vegetable" in x,  # If 'vegetable' is in the model's classification
-        vegetable_product_template | llama | StrOutputParser()
+        vegetable_product_template | llm | StrOutputParser()
     ),
     (
         lambda x: "dairy" in x,  # If 'dairy' is in the model's classification
-        dairy_product_template | llama | StrOutputParser()
+        dairy_product_template | llm | StrOutputParser()
     ),
     # Default branch (fallback if none of the above match)
-    customer_service_template | llama | StrOutputParser()
+    customer_service_template | llm | StrOutputParser()
 )
 
-# Define the Classification Chain 
+# Define the Classification Chain
 # First classify the product using the classification template
-product_classification_chain = product_classification_template | llama | StrOutputParser()
+product_classification_chain = product_classification_template | llm | StrOutputParser()
 
 # Chain together classification and branching
 # 1. Classify the input
 # 2. Based on the classification, follow the correct branch
 chain = product_classification_chain | branches
 
-# Simulate Conversations and Test Different Scenarios 
+# Simulate Conversations and Test Different Scenarios
 # ----- Test 1: Meat Product -----
 customer_request_meat = "Hi, I am looking for honey ham, where will I find it?"
 result = chain.invoke({"product": customer_request_meat})
@@ -93,4 +104,3 @@ print("Dairy Request: ", result)
 customer_request_default = "Do you sell band-aid?"
 result = chain.invoke({"product": customer_request_default})
 print("Not Meat, Vegetable or Dairy Request: ", result)
-

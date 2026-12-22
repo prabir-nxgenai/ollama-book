@@ -1,4 +1,4 @@
-## Import Required Modules
+# Import Required Modules
 import requests  # For sending HTTP POST requests to the Ollama server
 import gradio as gr  # For building the web-based UI (Gradio)
 
@@ -50,7 +50,7 @@ demo = gr.Interface(
         gr.Textbox(label="Model Name", value="llama3.1", interactive=True)  # Optional input to specify model
     ],
     outputs="text",  # Output type: plain text
-    title="Ollama LLM Chat",  # Title displayed at the top of the app
+    title="LLM Chat",  # Title displayed at the top of the app
     description="Enter a prompt and get responses from the Ollama LLM server.",  # Short description
     flagging_mode="never"  # Disable example flagging feature in Gradio
 )

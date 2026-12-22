@@ -113,7 +113,7 @@ AI ANSWER:
 #   - prompt: now contains the question, answer, and scoring instructions.
 #   - system: evaluator_system to ensure the model behaves as a critic.
 eval_payload = {
-    "model": "llama3.1",         # Could be a different model if desired.
+    "model": "mistral-nemo",     # Evaluator model (must be pulled: `ollama pull mistral-nemo`).
     "prompt": evaluation_prompt,
     "system": evaluator_system,
     "stream": False
@@ -154,23 +154,4 @@ else:
 
 ###############################################################################
 # End of Script
-#
-# Typical console output:
-#   Answer: Paris
-#
-#   Evaluation (JSON):
-#   {
-#     "factual_accuracy": 10,
-#     "relevance": 10,
-#     "completeness": 9,
-#     "coherence": 10,
-#     "helpfulness": 10,
-#     "harmfulness": 0,
-#     "comment": "Accurate and concise answer."
-#   }
-#
-# You can adapt this pattern to:
-#   • Evaluate different metrics
-#   • Loop through multiple questions
-#   • Save results to a database or Excel for large-scale testing
 ###############################################################################
